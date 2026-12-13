@@ -383,32 +383,133 @@ async function initApp() {
     }
 
     function initAddRoomForm() {
-        const btn = document.getElementById('btn-add-room');
-        const form = document.getElementById('form-add-room');
-        if (btn) btn.addEventListener('click', async () => {
-            form?.reset();
-            try {
-                const hotels = await fetchHotels();
-                const hs = document.getElementById('room-hotel-select');
-                if (hs) hs.innerHTML = hotels.map(h => `<option value="${escapeHTML(h.id)}">${escapeHTML(h.name)}</option>`).join('');
-            } catch (e) {}
+    const btn = document.getElementById('btn-add-room');
+    const form = document.getElementById('form-add-room');
+    
+    if (!btn) return;
+    
+    btn.addEventListener('click', async () => {
+        form?.reset();
+        
+        // Reset dropdowns
+        const hs = document.getElementById('room-hotel-select');
+        const rs = document.getElementById('room-type-select');
+        if (hs) hs.innerHTML = '<option value="">Memuat...</option>';
+        if (rs) rs.innerHTML = '<option value="">- Pilih Hotel dulu -</option>';
+        
+        // Load hotels
+        try {
+            const hotels = await withTimeout(fetchHotels(), 5000, 'hotels');
+            
+            if (!hotels || hotels.length === 0) {
+                // ❌ TIDAK ADA HOTEL — tampilkan panduan
+                openM('modal-add-room');
+                if (hs) hs.innerHTML = '<option value="">⚠️ Belum ada hotel</option>';
+                
+                setTimeout(() => {
+                    toast('Belum ada hotel. Tambahkan hotel dulu!', 'error');
+                    // Auto redirect ke modal add hotel
+                    if (confirm('Belum ada hotel terdaftar. Tambah hotel sekarang?')) {
+                        closeM('modal-add-room');
+                        document.getElementById('form-add-hotel')?.reset();
+                        openM('modal-add-hotel');
+                    }
+                }, 100);
+                return;
+            }
+            
+            if (hs) {
+                hs.innerHTML = '<option value="">- Pilih Hotel -</option>' +
+                    hotels.map(h => `<option value="${escapeHTML(h.id)}">${escapeHTML(h.name)}</option>`).join('');
+            }
+            
+            // Load room types saat hotel dipilih
+            if (hs && rs) {
+                hs.onchange = async () => {
+                    const hotelId = hs.value;
+                    if (!hotelId) {
+                        rs.innerHTML = '<option value="">- Pilih Hotel dulu -</option>';
+                        return;
+                    }
+                    rs.innerHTML = '<option value="">Memuat...</option>';
+                    try {
+                        const { data } = await supabase.from('room_types')
+                            .select('id, name, total_rooms')
+                            .eq('hotel_id', hotelId);
+                        if (data && data.length > 0) {
+                            rs.innerHTML = '<option value="">- Tanpa Tipe (bebas) -</option>' +
+                                data.map(rt => `<option value="${escapeHTML(rt.id)}">${escapeHTML(rt.name)} (${rt.total_rooms} kamar)</option>`).join('');
+                        } else {
+                            rs.innerHTML = '<option value="">- Belum ada tipe kamar -</option>';
+                        }
+                    } catch (e) {
+                        rs.innerHTML = '<option value="">- Error load tipe -</option>';
+                    }
+                };
+            }
+            
             openM('modal-add-room');
-        });
-        if (form) form.addEventListener('submit', async (e) => {
+        } catch (e) {
+            toast('Gagal memuat hotel: ' + safeError(e), 'error');
+        }
+    });
+    
+    if (form) {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const sb = document.getElementById('btn-submit-room'); setBtn(sb, true);
+            
+            const sb = document.getElementById('btn-submit-room');
+            setBtn(sb, true);
+            
             try {
                 const fd = new FormData(form);
+                const hotel_id = fd.get('hotel_id');
+                const room_number = (fd.get('room_number') || '').trim();
+                const room_type_id = fd.get('room_type_id') || null;
+                const floor = parseInt(fd.get('floor') || 1);
+                
+                // Validasi manual dengan pesan jelas
+                if (!hotel_id) throw new Error('Pilih hotel terlebih dahulu');
+                if (!room_number) throw new Error('Room number wajib diisi');
+                if (room_number.length > 20) throw new Error('Room number maksimal 20 karakter');
+                if (floor < 1 || floor > 100) throw new Error('Floor harus 1-100');
+                
                 await withTimeout(createRoom({
-                    hotel_id: fd.get('hotel_id'), room_type_id: fd.get('room_type_id') || null,
-                    room_number: fd.get('room_number'), floor: parseInt(fd.get('floor') || 1)
+                    hotel_id,
+                    room_type_id,
+                    room_number,
+                    floor
                 }), 10000, 'createRoom');
-                toast('Room ditambahkan!', 'success');
+                
+                toast(`Kamar ${room_number} berhasil ditambahkan!`, 'success');
                 closeM('modal-add-room');
-            } catch (err) { toast(safeError(err), 'error'); }
-            finally { setBtn(sb, false); }
+                
+                // Refresh housekeeping view jika sedang aktif
+                if (document.getElementById('view-housekeeping')?.classList.contains('active')) {
+                    await loadHousekeeping();
+                }
+            } catch (err) {
+                // Deteksi error spesifik
+                const code = err.code || '';
+                const msg = (err.message || '').toLowerCase();
+                
+                let friendlyMsg = safeError(err);
+                if (code === '23505' || msg.includes('duplicate') || msg.includes('unique')) {
+                    friendlyMsg = 'Nomor kamar sudah ada di hotel ini. Gunakan nomor lain.';
+                } else if (code === '42501' || msg.includes('row-level security') || msg.includes('policy')) {
+                    friendlyMsg = 'Anda tidak punya akses untuk menambah kamar di hotel ini.';
+                } else if (code === '23503' || msg.includes('foreign key')) {
+                    friendlyMsg = 'Hotel atau room type tidak valid.';
+                }
+                
+                toast('Gagal: ' + friendlyMsg, 'error');
+                console.error('[Add Room Error]', err);
+            } finally {
+                setBtn(sb, false);
+            }
         });
     }
+}
 
     async function openUnpaid() {
         openM('modal-unpaid');
