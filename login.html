@@ -22,24 +22,24 @@
             </div>
             <form id="form-login" class="auth-form active">
                 <div class="form-group"><label>Email</label><input type="email" id="login-email" required placeholder="admin@example.com" autocomplete="email"></div>
-                <div class="form-group"><label>Password</label><input type="password" id="login-password" required minlength="6" placeholder="••••••••" autocomplete="current-password"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="login-password" required minlength="6" autocomplete="current-password"></div>
                 <div id="login-error" class="auth-error"></div>
                 <button type="submit" class="btn-primary" id="btn-login-submit"><i class="fa-solid fa-sign-in-alt"></i> Login</button>
                 <p class="auth-link"><a href="#" id="link-forgot">Lupa password?</a></p>
             </form>
             <form id="form-register" class="auth-form">
-                <div class="form-group"><label>Email</label><input type="email" id="reg-email" required placeholder="admin@example.com" autocomplete="email"></div>
-                <div class="form-group"><label>Password</label><input type="password" id="reg-password" required minlength="8" placeholder="Minimal 8 karakter" autocomplete="new-password"></div>
-                <div class="form-group"><label>Konfirmasi Password</label><input type="password" id="reg-confirm" required minlength="8" placeholder="Ulangi password" autocomplete="new-password"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="reg-email" required autocomplete="email"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="reg-password" required minlength="8" placeholder="Min 8 karakter" autocomplete="new-password"></div>
+                <div class="form-group"><label>Konfirmasi</label><input type="password" id="reg-confirm" required minlength="8" autocomplete="new-password"></div>
                 <div id="register-error" class="auth-error"></div>
                 <button type="submit" class="btn-primary" id="btn-register-submit"><i class="fa-solid fa-user-plus"></i> Daftar</button>
                 <p class="auth-note">⚠️ Akun perlu di-approve Super Admin</p>
             </form>
             <form id="form-forgot" class="auth-form">
-                <p style="font-size:13px;color:#6b7280;margin-bottom:15px;">Masukkan email untuk menerima link reset.</p>
-                <div class="form-group"><label>Email</label><input type="email" id="forgot-email" required placeholder="admin@example.com"></div>
+                <p style="font-size:13px;color:#6b7280;margin-bottom:15px;">Masukkan email untuk link reset.</p>
+                <div class="form-group"><label>Email</label><input type="email" id="forgot-email" required></div>
                 <div id="forgot-error" class="auth-error"></div>
-                <button type="submit" class="btn-primary" id="btn-forgot-submit"><i class="fa-solid fa-paper-plane"></i> Kirim Link</button>
+                <button type="submit" class="btn-primary" id="btn-forgot-submit"><i class="fa-solid fa-paper-plane"></i> Kirim</button>
                 <p class="auth-link"><a href="#" id="link-back-login">← Kembali</a></p>
             </form>
         </div>
@@ -65,8 +65,29 @@
             const btn = document.getElementById('btn-login-submit');
             err.textContent = '';
             btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading...';
-            try { await signIn(email, pwd); window.location.href = './index.html'; }
-            catch (e) { err.textContent = 'Login gagal: ' + (e.message || 'Cek email/password'); btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-sign-in-alt"></i> Login'; }
+            try {
+                const { session } = await signIn(email, pwd);
+                if (!session) throw new Error('Session tidak terbentuk');
+                const { data: { session: check } } = await supabase.auth.getSession();
+                if (!check) throw new Error('Session belum tersimpan');
+                await new Promise(r => setTimeout(r, 300));
+                
+                const { data: roleData } = await supabase.from('user_roles')
+                    .select('role').eq('user_id', check.user.id).single();
+                
+                if (!roleData || roleData.role === 'pending') {
+                    err.style.color = '#f59e0b';
+                    err.innerHTML = '⏳ Akun belum di-approve. Hubungi Super Admin.';
+                    await supabase.auth.signOut();
+                    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-sign-in-alt"></i> Login';
+                    return;
+                }
+                window.location.href = './index.html';
+            } catch (e) {
+                err.style.color = '#ef4444';
+                err.textContent = 'Login gagal: ' + (e.message || 'Cek email/password');
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-sign-in-alt"></i> Login';
+            }
         });
 
         document.getElementById('form-register').addEventListener('submit', async (e) => {
@@ -79,14 +100,18 @@
             err.textContent = '';
             if (pwd !== confirm) { err.textContent = 'Password tidak cocok'; return; }
             if (pwd.length < 8) { err.textContent = 'Minimal 8 karakter'; return; }
-            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mendaftar...';
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>...';
             try {
                 await signUp(email, pwd);
                 err.style.color = '#10b981';
-                err.textContent = '✅ Berhasil! Cek email verifikasi, lalu hubungi admin untuk approval.';
+                err.textContent = '✅ Cek email verifikasi, lalu hubungi admin.';
                 document.getElementById('form-register').reset();
-            } catch (e) { err.style.color = '#ef4444'; err.textContent = 'Gagal: ' + (e.message || 'Coba lagi'); }
-            finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Daftar'; }
+            } catch (e) {
+                err.style.color = '#ef4444';
+                err.textContent = 'Gagal: ' + (e.message || 'Coba lagi');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Daftar';
+            }
         });
 
         document.getElementById('link-forgot').addEventListener('click', (e) => {
@@ -105,14 +130,18 @@
             const err = document.getElementById('forgot-error');
             const btn = document.getElementById('btn-forgot-submit');
             err.textContent = '';
-            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+            btn.disabled = true;
             try {
                 const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password.html' });
                 if (error) throw error;
                 err.style.color = '#10b981';
-                err.textContent = '✅ Link reset dikirim ke email.';
-            } catch (e) { err.style.color = '#ef4444'; err.textContent = 'Gagal: ' + (e.message || 'Coba lagi'); }
-            finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Link'; }
+                err.textContent = '✅ Link reset dikirim.';
+            } catch (e) {
+                err.style.color = '#ef4444';
+                err.textContent = 'Gagal: ' + (e.message || 'Coba lagi');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim';
+            }
         });
     </script>
 </body>
