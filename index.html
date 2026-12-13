@@ -15,7 +15,6 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- ============ SIDEBAR ============ -->
         <aside class="sidebar">
             <div class="brand">
                 <div class="brand-icon"><i class="fa-solid fa-hotel"></i></div>
@@ -25,6 +24,7 @@
                 <a href="#" class="menu-item active" data-target="dashboard"><i class="fa-solid fa-border-all"></i> <span>Dashboard</span></a>
                 <a href="#" class="menu-item" data-target="frontdesk"><i class="fa-solid fa-bell-concierge"></i> <span>Front Desk</span></a>
                 <a href="#" class="menu-item" data-target="hotels"><i class="fa-solid fa-building"></i> <span>Hotels</span></a>
+                <a href="#" class="menu-item" data-target="roomtypes"><i class="fa-solid fa-bed"></i> <span>Room Types</span></a>
                 <a href="#" class="menu-item" data-target="housekeeping"><i class="fa-solid fa-broom"></i> <span>Housekeeping</span></a>
                 <a href="#" class="menu-item" data-target="pos"><i class="fa-solid fa-cash-register"></i> <span>POS</span></a>
                 <a href="#" class="menu-item" data-target="analytics"><i class="fa-solid fa-chart-line"></i> <span>Analytics</span></a>
@@ -37,20 +37,16 @@
             </button>
         </aside>
 
-        <!-- ============ MAIN CONTENT ============ -->
         <main class="main-content">
             <header class="topbar">
                 <div class="user-info">
                     <img src="https://i.pravatar.cc/150?img=32" alt="Admin" class="avatar">
-                    <div>
-                        <p class="greeting">Welcome,</p>
-                        <h2 class="username" id="current-user-email">...</h2>
-                    </div>
+                    <div><p class="greeting">Welcome,</p><h2 class="username" id="current-user-email">...</h2></div>
                 </div>
                 <div class="header-actions">
                     <div class="search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="global-search" placeholder="Cari hotel, tamu..." autocomplete="off">
+                        <input type="text" id="global-search" placeholder="Cari..." autocomplete="off">
                     </div>
                     <button class="icon-btn notification" id="btn-notif" title="Notifikasi">
                         <i class="fa-regular fa-bell"></i>
@@ -59,9 +55,7 @@
                 </div>
             </header>
 
-            <!-- ============================================
-                 VIEW: DASHBOARD
-                 ============================================ -->
+            <!-- DASHBOARD -->
             <section id="view-dashboard" class="view active">
                 <section class="stats-grid">
                     <div class="card stat-card">
@@ -77,113 +71,68 @@
                         <div class="stat-value"><h3 id="total-revenue">Rp 0</h3></div>
                     </div>
                 </section>
-
                 <section class="middle-grid">
                     <div class="card chart-card">
                         <div class="card-header">
                             <h3>Revenue Overview (6 Bulan)</h3>
-                            <div class="legend"><span><span class="dot blue"></span> Revenue (Juta Rp)</span></div>
+                            <div class="legend"><span><span class="dot blue"></span> Revenue (Juta)</span></div>
                         </div>
                         <div class="chart-container"><canvas id="revenueChart"></canvas></div>
                     </div>
                     <div class="card list-card">
-                        <div class="card-header">
-                            <h3>Unpaid Commissions</h3>
-                            <i class="fa-solid fa-ellipsis-vertical text-gray"></i>
-                        </div>
-                        <div class="list-content" id="unpaid-list">
-                            <div class="skeleton-loading"></div>
-                        </div>
+                        <div class="card-header"><h3>Unpaid Commissions</h3><i class="fa-solid fa-ellipsis-vertical text-gray"></i></div>
+                        <div class="list-content" id="unpaid-list"><div class="skeleton-loading"></div></div>
                         <button class="btn-primary" id="btn-view-all-unpaid">View All</button>
                     </div>
                 </section>
-
                 <section class="bottom-grid">
                     <div class="card">
                         <div class="card-header"><h3>Recent Activity</h3></div>
-                        <div class="activity-list" id="recent-activity">
-                            <div class="skeleton-loading"></div>
-                        </div>
-                    </div>
-                    <div class="card">
-                        <div class="card-header"><h3>Team Members</h3></div>
-                        <div class="team-list">
-                            <div class="team-item">
-                                <img src="https://i.pravatar.cc/150?img=32" alt="Sarah">
-                                <div class="team-info"><h4>Sarah Chen</h4><p><span class="status-dot"></span> Online</p></div>
-                            </div>
-                            <div class="team-item">
-                                <img src="https://i.pravatar.cc/150?img=12" alt="Nather">
-                                <div class="team-info"><h4>Nather Naines</h4><p><span class="status-dot"></span> Online</p></div>
-                            </div>
-                            <div class="team-item">
-                                <img src="https://i.pravatar.cc/150?img=5" alt="Astra">
-                                <div class="team-info"><h4>Astra Hember</h4><p><span class="status-dot"></span> Online</p></div>
-                            </div>
-                        </div>
+                        <div class="activity-list" id="recent-activity"><div class="skeleton-loading"></div></div>
                     </div>
                 </section>
             </section>
 
-            <!-- ============================================
-                 VIEW: FRONT DESK
-                 ============================================ -->
+            <!-- FRONT DESK -->
             <section id="view-frontdesk" class="view">
                 <div class="stats-grid">
                     <div class="card stat-card">
-                        <div class="stat-header"><span>Arrivals Today</span><i class="fa-solid fa-plane-arrival text-blue"></i></div>
+                        <div class="stat-header"><span>Arrivals</span><i class="fa-solid fa-plane-arrival text-blue"></i></div>
                         <div class="stat-value"><h3 id="fd-arrivals">0</h3></div>
                     </div>
                     <div class="card stat-card">
-                        <div class="stat-header"><span>In-House Guests</span><i class="fa-solid fa-user-check text-purple"></i></div>
+                        <div class="stat-header"><span>In-House</span><i class="fa-solid fa-user-check text-purple"></i></div>
                         <div class="stat-value"><h3 id="fd-inhouse">0</h3></div>
                     </div>
                     <div class="card stat-card">
-                        <div class="stat-header"><span>Departures Today</span><i class="fa-solid fa-plane-departure text-green"></i></div>
+                        <div class="stat-header"><span>Departures</span><i class="fa-solid fa-plane-departure text-green"></i></div>
                         <div class="stat-value"><h3 id="fd-departures">0</h3></div>
                     </div>
                 </div>
-
                 <div class="card" style="margin-bottom:20px;">
                     <div class="card-header"><h3><i class="fa-solid fa-plane-arrival"></i> Arrivals (Check-in)</h3></div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead><tr><th>Guest</th><th>Room Type</th><th>Check-out</th><th>Total</th><th>Action</th></tr></thead>
-                            <tbody id="fd-arrivals-body">
-                                <tr><td colspan="5" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="table-responsive"><table class="data-table">
+                        <thead><tr><th>Guest</th><th>Room Type</th><th>Check-out</th><th>Total</th><th>Action</th></tr></thead>
+                        <tbody id="fd-arrivals-body"><tr><td colspan="5" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr></tbody>
+                    </table></div>
                 </div>
-
                 <div class="card" style="margin-bottom:20px;">
                     <div class="card-header"><h3><i class="fa-solid fa-user-check"></i> In-House Guests</h3></div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead><tr><th>Guest</th><th>Room</th><th>Check-out</th><th>Folio Balance</th><th>Action</th></tr></thead>
-                            <tbody id="fd-inhouse-body">
-                                <tr><td colspan="5" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="table-responsive"><table class="data-table">
+                        <thead><tr><th>Guest</th><th>Room</th><th>Check-out</th><th>Folio Balance</th><th>Action</th></tr></thead>
+                        <tbody id="fd-inhouse-body"><tr><td colspan="5" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr></tbody>
+                    </table></div>
                 </div>
-
                 <div class="card">
                     <div class="card-header"><h3><i class="fa-solid fa-plane-departure"></i> Departures (Check-out)</h3></div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead><tr><th>Guest</th><th>Room</th><th>Folio Balance</th><th>Action</th></tr></thead>
-                            <tbody id="fd-departures-body">
-                                <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="table-responsive"><table class="data-table">
+                        <thead><tr><th>Guest</th><th>Room</th><th>Folio Balance</th><th>Action</th></tr></thead>
+                        <tbody id="fd-departures-body"><tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr></tbody>
+                    </table></div>
                 </div>
             </section>
 
-            <!-- ============================================
-                 VIEW: HOTELS
-                 ============================================ -->
+            <!-- HOTELS -->
             <section id="view-hotels" class="view">
                 <div class="card">
                     <div class="card-header">
@@ -200,17 +149,31 @@
                     <div class="table-responsive">
                         <table class="data-table">
                             <thead><tr><th>Hotel Name</th><th>Owner Phone</th><th>Address</th><th>Status</th></tr></thead>
-                            <tbody id="hotels-table-body">
-                                <tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>
-                            </tbody>
+                            <tbody id="hotels-table-body"><tr><td colspan="4" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- ============================================
-                 VIEW: HOUSEKEEPING
-                 ============================================ -->
+            <!-- ROOM TYPES -->
+            <section id="view-roomtypes" class="view">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-bed"></i> Room Types</h3>
+                        <button class="btn-primary" id="btn-add-roomtype" style="width:auto;padding:10px 18px;">
+                            <i class="fa-solid fa-plus"></i> Add Room Type
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead><tr><th>Hotel</th><th>Room Type</th><th>Total Rooms</th><th>Base Price</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody id="roomtypes-table-body"><tr><td colspan="6" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HOUSEKEEPING -->
             <section id="view-housekeeping" class="view">
                 <div class="card" style="margin-bottom:20px;">
                     <div class="card-header">
@@ -224,36 +187,25 @@
                     </div>
                     <div id="hk-rooms-grid" class="hk-grid">
                         <div class="skeleton-loading" style="height:100px;"></div>
-                        <div class="skeleton-loading" style="height:100px;"></div>
-                        <div class="skeleton-loading" style="height:100px;"></div>
                     </div>
                 </div>
-
                 <div class="card">
                     <div class="card-header"><h3><i class="fa-solid fa-wrench"></i> Maintenance Logs</h3></div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead><tr><th>Room</th><th>Issue</th><th>Priority</th><th>Status</th><th>Reported</th></tr></thead>
-                            <tbody id="hk-maintenance-body">
-                                <tr><td colspan="5" class="text-center text-gray" style="padding:20px;">Belum ada log maintenance</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="table-responsive"><table class="data-table">
+                        <thead><tr><th>Room</th><th>Issue</th><th>Priority</th><th>Status</th><th>Reported</th></tr></thead>
+                        <tbody id="hk-maintenance-body"><tr><td colspan="5" class="text-center text-gray" style="padding:20px;">Belum ada log</td></tr></tbody>
+                    </table></div>
                 </div>
             </section>
 
-            <!-- ============================================
-                 VIEW: POS
-                 ============================================ -->
+            <!-- POS -->
             <section id="view-pos" class="view">
                 <div class="card" style="margin-bottom:20px;">
                     <div class="card-header"><h3><i class="fa-solid fa-cash-register"></i> Point of Sale</h3></div>
                     <div class="pos-selector">
                         <div class="form-group" style="margin:0;">
                             <label>Pilih Reservasi Aktif</label>
-                            <select id="pos-reservation">
-                                <option value="">- Pilih Tamu -</option>
-                            </select>
+                            <select id="pos-reservation"><option value="">- Pilih Tamu -</option></select>
                         </div>
                         <div class="form-group" style="margin:0;">
                             <label>&nbsp;</label>
@@ -261,13 +213,11 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="pos-grid">
                     <div class="card">
                         <div class="card-header"><h3><i class="fa-solid fa-plus"></i> Tambah Charge</h3></div>
                         <form id="form-pos-charge">
-                            <div class="form-group">
-                                <label>Kategori</label>
+                            <div class="form-group"><label>Kategori</label>
                                 <select id="pos-category" required>
                                     <option value="restaurant">Restaurant</option>
                                     <option value="minibar">Minibar</option>
@@ -276,352 +226,186 @@
                                     <option value="other">Other</option>
                                 </select>
                             </div>
-                            <div class="form-group">
-                                <label>Deskripsi</label>
-                                <input type="text" id="pos-description" required maxlength="255" placeholder="Nasi Goreng Spesial">
-                            </div>
+                            <div class="form-group"><label>Deskripsi</label><input type="text" id="pos-description" required maxlength="255" placeholder="Nasi Goreng"></div>
                             <div class="form-row">
-                                <div class="form-group">
-                                    <label>Qty</label>
-                                    <input type="number" id="pos-qty" value="1" min="1" max="1000" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Harga Satuan</label>
-                                    <input type="number" id="pos-price" min="0" max="1000000000" required placeholder="50000">
-                                </div>
+                                <div class="form-group"><label>Qty</label><input type="number" id="pos-qty" value="1" min="1" max="1000" required></div>
+                                <div class="form-group"><label>Harga Satuan</label><input type="number" id="pos-price" min="0" max="1000000000" required placeholder="50000"></div>
                             </div>
-                            <button type="submit" class="btn-primary" id="btn-pos-submit" disabled>
-                                <i class="fa-solid fa-check"></i> Tambah ke Folio
-                            </button>
+                            <button type="submit" class="btn-primary" id="btn-pos-submit" disabled><i class="fa-solid fa-check"></i> Tambah ke Folio</button>
                         </form>
                     </div>
-
                     <div class="card">
                         <div class="card-header"><h3><i class="fa-solid fa-receipt"></i> Folio Detail</h3></div>
-                        <div id="pos-folio-summary" class="folio-summary">
-                            <p class="text-gray">Pilih reservasi terlebih dahulu</p>
-                        </div>
+                        <div id="pos-folio-summary" class="folio-summary"><p class="text-gray">Pilih reservasi</p></div>
                         <div id="pos-folio-list" class="folio-list"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- ============================================
-                 VIEW: ANALYTICS
-                 ============================================ -->
+            <!-- ANALYTICS -->
             <section id="view-analytics" class="view">
                 <div class="stats-grid">
-                    <div class="card stat-card">
-                        <div class="stat-header"><span>Occupancy Rate (30h)</span><i class="fa-solid fa-percentage text-blue"></i></div>
-                        <div class="stat-value"><h3 id="kpi-occupancy">0%</h3></div>
-                    </div>
-                    <div class="card stat-card">
-                        <div class="stat-header"><span>ADR</span><i class="fa-solid fa-money-bill text-purple"></i></div>
-                        <div class="stat-value"><h3 id="kpi-adr">Rp 0</h3></div>
-                    </div>
-                    <div class="card stat-card">
-                        <div class="stat-header"><span>RevPAR</span><i class="fa-solid fa-chart-line text-green"></i></div>
-                        <div class="stat-value"><h3 id="kpi-revpar">Rp 0</h3></div>
-                    </div>
+                    <div class="card stat-card"><div class="stat-header"><span>Occupancy (30h)</span></div><div class="stat-value"><h3 id="kpi-occupancy">0%</h3></div></div>
+                    <div class="card stat-card"><div class="stat-header"><span>ADR</span></div><div class="stat-value"><h3 id="kpi-adr">Rp 0</h3></div></div>
+                    <div class="card stat-card"><div class="stat-header"><span>RevPAR</span></div><div class="stat-value"><h3 id="kpi-revpar">Rp 0</h3></div></div>
                 </div>
                 <div class="card">
-                    <div class="card-header"><h3><i class="fa-solid fa-chart-bar"></i> Revenue per Channel OTA</h3></div>
+                    <div class="card-header"><h3>Revenue per Channel</h3></div>
                     <div class="chart-container" style="height:320px;"><canvas id="channelChart"></canvas></div>
                 </div>
             </section>
 
-            <!-- ============================================
-                 VIEW: TEAMS
-                 ============================================ -->
+            <!-- TEAMS -->
             <section id="view-teams" class="view">
                 <div class="card">
                     <div class="card-header">
-                        <h3><i class="fa-solid fa-users"></i> Staff & Team Management</h3>
-                        <button class="btn-primary" id="btn-add-staff" style="width:auto;padding:10px 18px;">
-                            <i class="fa-solid fa-plus"></i> Add Staff
-                        </button>
+                        <h3><i class="fa-solid fa-users"></i> Staff Management</h3>
+                        <button class="btn-primary" id="btn-add-staff" style="width:auto;padding:10px 18px;"><i class="fa-solid fa-plus"></i> Add Staff</button>
                     </div>
-                    <div class="table-responsive">
-                        <table class="data-table">
-                            <thead><tr><th>Name</th><th>Role</th><th>Hotel</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead>
-                            <tbody id="staff-table-body">
-                                <tr><td colspan="6" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="table-responsive"><table class="data-table">
+                        <thead><tr><th>Name</th><th>Role</th><th>Hotel</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="staff-table-body"><tr><td colspan="6" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr></tbody>
+                    </table></div>
                 </div>
             </section>
 
-            <!-- ============================================
-                 VIEW: REPORTS
-                 ============================================ -->
+            <!-- REPORTS -->
             <section id="view-reports" class="view">
                 <div class="card" style="margin-bottom:20px;">
                     <div class="card-header"><h3><i class="fa-solid fa-filter"></i> Filter Laporan</h3></div>
                     <div class="filter-grid">
-                        <div class="form-group" style="margin:0;">
-                            <label>Tanggal Mulai</label>
-                            <input type="date" id="report-start">
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label>Tanggal Akhir</label>
-                            <input type="date" id="report-end">
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label>Hotel</label>
-                            <select id="report-hotel"><option value="">Semua Hotel</option></select>
-                        </div>
-                        <div class="form-group" style="margin:0;">
-                            <label>&nbsp;</label>
-                            <button class="btn-primary" id="btn-apply-filter" style="width:100%;">Terapkan Filter</button>
-                        </div>
+                        <div class="form-group" style="margin:0;"><label>Tanggal Mulai</label><input type="date" id="report-start"></div>
+                        <div class="form-group" style="margin:0;"><label>Tanggal Akhir</label><input type="date" id="report-end"></div>
+                        <div class="form-group" style="margin:0;"><label>Hotel</label><select id="report-hotel"><option value="">Semua Hotel</option></select></div>
+                        <div class="form-group" style="margin:0;"><label>&nbsp;</label><button class="btn-primary" id="btn-apply-filter" style="width:100%;">Terapkan</button></div>
                     </div>
                     <div class="report-actions">
                         <button class="btn-secondary" id="btn-export-csv"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
                         <button class="btn-secondary" id="btn-print-pdf"><i class="fa-solid fa-print"></i> Print / PDF</button>
                     </div>
                 </div>
-
                 <div class="card">
-                    <div class="card-header">
-                        <h3><i class="fa-solid fa-file-invoice-dollar"></i> Transaksi Keuangan</h3>
-                        <div id="report-summary" class="report-summary"></div>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="data-table" id="report-table">
-                            <thead><tr><th>Tanggal</th><th>Hotel</th><th>Guest</th><th>Channel</th><th>Total</th><th>Komisi</th><th>Status</th></tr></thead>
-                            <tbody id="report-table-body">
-                                <tr><td colspan="7" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <div class="card-header"><h3><i class="fa-solid fa-file-invoice-dollar"></i> Transaksi</h3><div id="report-summary" class="report-summary"></div></div>
+                    <div class="table-responsive"><table class="data-table">
+                        <thead><tr><th>Tanggal</th><th>Hotel</th><th>Guest</th><th>Channel</th><th>Total</th><th>Komisi</th><th>Status</th></tr></thead>
+                        <tbody id="report-table-body"><tr><td colspan="7" class="text-center"><div class="skeleton-loading" style="height:20px;"></div></td></tr></tbody>
+                    </table></div>
                 </div>
             </section>
 
-            <!-- ============================================
-                 VIEW: SETTINGS
-                 ============================================ -->
+            <!-- SETTINGS -->
             <section id="view-settings" class="view">
                 <div class="settings-grid">
                     <div class="card">
                         <div class="card-header"><h3><i class="fa-solid fa-percentage"></i> Komisi Pusat</h3></div>
-                        <p class="text-gray" style="font-size:13px;margin-bottom:15px;">Komisi dipotong dari setiap pendapatan hotel.</p>
-                        <div class="form-group">
-                            <label>Persentase Komisi (%)</label>
-                            <input type="number" id="setting-commission" min="0" max="100" step="0.1" placeholder="10">
-                        </div>
-                        <button class="btn-primary" id="btn-save-commission" style="width:auto;padding:10px 24px;">
-                            <i class="fa-solid fa-save"></i> Simpan
-                        </button>
-                        <p style="font-size:12px;color:#6b7280;margin-top:12px;">Komisi saat ini: <b id="current-commission">-</b></p>
+                        <p class="text-gray" style="font-size:13px;margin-bottom:15px;">Komisi per pendapatan hotel.</p>
+                        <div class="form-group"><label>Persentase (%)</label><input type="number" id="setting-commission" min="0" max="100" step="0.1"></div>
+                        <button class="btn-primary" id="btn-save-commission" style="width:auto;padding:10px 24px;"><i class="fa-solid fa-save"></i> Simpan</button>
+                        <p style="font-size:12px;color:#6b7280;margin-top:12px;">Saat ini: <b id="current-commission">-</b></p>
                     </div>
-
                     <div class="card">
                         <div class="card-header"><h3><i class="fa-solid fa-plug"></i> Channel OTA</h3></div>
-                        <p class="text-gray" style="font-size:13px;margin-bottom:15px;">Aktifkan channel untuk menerima sinkronisasi booking.</p>
-                        <div id="channels-list">
-                            <div class="skeleton-loading" style="height:30px;margin:5px 0;"></div>
-                            <div class="skeleton-loading" style="height:30px;margin:5px 0;"></div>
-                        </div>
+                        <p class="text-gray" style="font-size:13px;margin-bottom:15px;">Aktifkan channel sinkronisasi.</p>
+                        <div id="channels-list"><div class="skeleton-loading" style="height:30px;"></div></div>
                     </div>
                 </div>
-
                 <div class="card" style="margin-top:20px;">
                     <div class="card-header">
                         <h3><i class="fa-solid fa-network-wired"></i> OTA Connections</h3>
-                        <button class="btn-primary" id="btn-add-ota" style="width:auto;padding:8px 16px;font-size:13px;">
-                            <i class="fa-solid fa-plus"></i> Add Connection
-                        </button>
+                        <button class="btn-primary" id="btn-add-ota" style="width:auto;padding:8px 16px;font-size:13px;"><i class="fa-solid fa-plus"></i> Add</button>
                     </div>
-                    <p class="text-gray" style="font-size:13px;margin-bottom:15px;">
-                        🔒 API Key disimpan terenkripsi di Supabase Vault.
-                    </p>
-                    <div id="ota-connections-list">
-                        <p class="text-gray text-center" style="padding:20px;font-size:13px;">Memuat...</p>
-                    </div>
+                    <p class="text-gray" style="font-size:13px;margin-bottom:15px;">🔒 API Key disimpan di Vault.</p>
+                    <div id="ota-connections-list"><p class="text-gray text-center" style="padding:20px;">Memuat...</p></div>
                 </div>
             </section>
         </main>
     </div>
 
-    <!-- ============================================
-         MODAL: ADD HOTEL
-         ============================================ -->
+    <!-- MODALS -->
     <div id="modal-add-hotel" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3>Add New Hotel</h3>
-                <button class="modal-close" data-close="modal-add-hotel">&times;</button>
-            </div>
+            <div class="modal-header"><h3>Add Hotel</h3><button class="modal-close" data-close="modal-add-hotel">&times;</button></div>
             <form id="form-add-hotel">
-                <div class="form-group">
-                    <label>Hotel Name <span class="required">*</span></label>
-                    <input type="text" name="name" required maxlength="255" placeholder="Grand Jaya Hotel">
-                </div>
-                <div class="form-group">
-                    <label>Owner Phone (WhatsApp)</label>
-                    <input type="tel" name="owner_phone" maxlength="20" placeholder="6281234567890">
-                </div>
-                <div class="form-group">
-                    <label>Address</label>
-                    <textarea name="address" rows="3" maxlength="500" placeholder="Jl. Contoh No. 123"></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-secondary" data-close="modal-add-hotel">Cancel</button>
-                    <button type="submit" class="btn-primary" id="btn-submit-hotel">Save Hotel</button>
-                </div>
+                <div class="form-group"><label>Hotel Name <span class="required">*</span></label><input type="text" name="name" required maxlength="255"></div>
+                <div class="form-group"><label>Owner Phone</label><input type="tel" name="owner_phone" maxlength="20" placeholder="6281234567890"></div>
+                <div class="form-group"><label>Address</label><textarea name="address" rows="3" maxlength="500"></textarea></div>
+                <div class="modal-footer"><button type="button" class="btn-secondary" data-close="modal-add-hotel">Cancel</button><button type="submit" class="btn-primary" id="btn-submit-hotel">Save</button></div>
             </form>
         </div>
     </div>
 
-    <!-- ============================================
-         MODAL: ADD ROOM
-         ============================================ -->
     <div id="modal-add-room" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3>Add Room</h3>
-                <button class="modal-close" data-close="modal-add-room">&times;</button>
-            </div>
+            <div class="modal-header"><h3>Add Room</h3><button class="modal-close" data-close="modal-add-room">&times;</button></div>
             <form id="form-add-room">
-                <div class="form-group">
-                    <label>Hotel <span class="required">*</span></label>
-                    <select name="hotel_id" id="room-hotel-select" required></select>
-                </div>
-                <div class="form-group">
-                    <label>Room Type</label>
-                    <select name="room_type_id" id="room-type-select">
-                        <option value="">- Pilih -</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Room Number <span class="required">*</span></label>
-                    <input type="text" name="room_number" required maxlength="20" placeholder="101">
-                </div>
-                <div class="form-group">
-                    <label>Floor</label>
-                    <input type="number" name="floor" value="1" min="1" max="100">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-secondary" data-close="modal-add-room">Cancel</button>
-                    <button type="submit" class="btn-primary" id="btn-submit-room">Save Room</button>
-                </div>
+                <div class="form-group"><label>Hotel <span class="required">*</span></label><select name="hotel_id" id="room-hotel-select" required></select></div>
+                <div class="form-group"><label>Room Type</label><select name="room_type_id" id="room-type-select"><option value="">- Pilih Hotel dulu -</option></select></div>
+                <div class="form-group"><label>Room Number <span class="required">*</span></label><input type="text" name="room_number" required maxlength="20" placeholder="101"></div>
+                <div class="form-group"><label>Floor</label><input type="number" name="floor" value="1" min="1" max="100"></div>
+                <div class="modal-footer"><button type="button" class="btn-secondary" data-close="modal-add-room">Cancel</button><button type="submit" class="btn-primary" id="btn-submit-room">Save</button></div>
             </form>
         </div>
     </div>
 
-    <!-- ============================================
-         MODAL: UNPAID COMMISSIONS
-         ============================================ -->
+    <div id="modal-add-roomtype" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Add Room Type</h3><button class="modal-close" data-close="modal-add-roomtype">&times;</button></div>
+            <form id="form-add-roomtype">
+                <div class="form-group"><label>Hotel <span class="required">*</span></label><select name="hotel_id" id="rt-hotel-select" required></select></div>
+                <div class="form-group"><label>Nama Tipe <span class="required">*</span></label><input type="text" name="name" required maxlength="100" placeholder="Deluxe, Suite, Standard"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Jumlah Kamar <span class="required">*</span></label><input type="number" name="total_rooms" required min="1" max="10000" value="10"></div>
+                    <div class="form-group"><label>Harga Dasar <span class="required">*</span></label><input type="number" name="base_price" required min="0" max="1000000000" value="500000"></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn-secondary" data-close="modal-add-roomtype">Cancel</button><button type="submit" class="btn-primary" id="btn-submit-roomtype">Save</button></div>
+            </form>
+        </div>
+    </div>
+
     <div id="modal-unpaid" class="modal">
         <div class="modal-content modal-lg">
-            <div class="modal-header">
-                <h3>All Unpaid Commissions</h3>
-                <button class="modal-close" data-close="modal-unpaid">&times;</button>
-            </div>
-            <div class="table-responsive">
-                <table class="data-table">
-                    <thead><tr><th>Hotel</th><th>Guest</th><th>Date</th><th>Commission</th></tr></thead>
-                    <tbody id="all-unpaid-body">
-                        <tr><td colspan="4" class="text-center text-gray">Memuat...</td></tr>
-                    </tbody>
-                </table>
-            </div>
+            <div class="modal-header"><h3>All Unpaid Commissions</h3><button class="modal-close" data-close="modal-unpaid">&times;</button></div>
+            <div class="table-responsive"><table class="data-table">
+                <thead><tr><th>Hotel</th><th>Guest</th><th>Date</th><th>Commission</th></tr></thead>
+                <tbody id="all-unpaid-body"><tr><td colspan="4" class="text-center text-gray">Memuat...</td></tr></tbody>
+            </table></div>
         </div>
     </div>
 
-    <!-- ============================================
-         MODAL: ADD STAFF
-         ============================================ -->
     <div id="modal-add-staff" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3>Add New Staff</h3>
-                <button class="modal-close" data-close="modal-add-staff">&times;</button>
-            </div>
+            <div class="modal-header"><h3>Add Staff</h3><button class="modal-close" data-close="modal-add-staff">&times;</button></div>
             <form id="form-add-staff">
-                <div class="form-group">
-                    <label>Nama Lengkap <span class="required">*</span></label>
-                    <input type="text" name="name" required maxlength="255" placeholder="Budi Santoso">
-                </div>
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" name="email" maxlength="255" placeholder="budi@hotel.com">
-                </div>
-                <div class="form-group">
-                    <label>Telepon</label>
-                    <input type="tel" name="phone" maxlength="20" placeholder="6281234567890">
-                </div>
-                <div class="form-group">
-                    <label>Role <span class="required">*</span></label>
-                    <select name="role" required>
-                        <option value="staff">Staff</option>
-                        <option value="frontdesk">Front Desk</option>
-                        <option value="housekeeping">Housekeeping</option>
-                        <option value="manager">Manager</option>
-                        <option value="owner">Owner</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Hotel</label>
-                    <select name="hotel_id" id="staff-hotel-select">
-                        <option value="">- Pusat (Semua) -</option>
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-secondary" data-close="modal-add-staff">Cancel</button>
-                    <button type="submit" class="btn-primary" id="btn-submit-staff">Save Staff</button>
-                </div>
+                <div class="form-group"><label>Nama <span class="required">*</span></label><input type="text" name="name" required maxlength="255"></div>
+                <div class="form-group"><label>Email</label><input type="email" name="email" maxlength="255"></div>
+                <div class="form-group"><label>Telepon</label><input type="tel" name="phone" maxlength="20"></div>
+                <div class="form-group"><label>Role <span class="required">*</span></label><select name="role" required>
+                    <option value="staff">Staff</option><option value="frontdesk">Front Desk</option>
+                    <option value="housekeeping">Housekeeping</option><option value="manager">Manager</option><option value="owner">Owner</option>
+                </select></div>
+                <div class="form-group"><label>Hotel</label><select name="hotel_id" id="staff-hotel-select"><option value="">- Pusat -</option></select></div>
+                <div class="modal-footer"><button type="button" class="btn-secondary" data-close="modal-add-staff">Cancel</button><button type="submit" class="btn-primary" id="btn-submit-staff">Save</button></div>
             </form>
         </div>
     </div>
 
-    <!-- ============================================
-         MODAL: ADD OTA CONNECTION
-         ============================================ -->
     <div id="modal-add-ota" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3>Add OTA Connection</h3>
-                <button class="modal-close" data-close="modal-add-ota">&times;</button>
-            </div>
+            <div class="modal-header"><h3>Add OTA Connection</h3><button class="modal-close" data-close="modal-add-ota">&times;</button></div>
             <form id="form-add-ota">
-                <div class="form-group">
-                    <label>Channel <span class="required">*</span></label>
-                    <select name="channel_id" id="ota-channel-select" required></select>
-                </div>
-                <div class="form-group">
-                    <label>Hotel <span class="required">*</span></label>
-                    <select name="hotel_id" id="ota-hotel-select" required></select>
-                </div>
-                <div class="form-group">
-                    <label>Connection Type</label>
-                    <select name="connection_type">
-                        <option value="channel_manager">Channel Manager</option>
-                        <option value="native">Native API</option>
-                        <option value="webhook">Webhook</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>API Endpoint</label>
-                    <input type="url" name="api_endpoint" maxlength="500" placeholder="https://api.dtouch.co.id/v1">
-                </div>
-                <div class="form-group">
-                    <label>API Key <small style="color:#6b7280;">(akan disimpan di Vault, terenkripsi)</small></label>
-                    <input type="text" name="api_key" minlength="8" maxlength="500" placeholder="Masukkan API key">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-secondary" data-close="modal-add-ota">Cancel</button>
-                    <button type="submit" class="btn-primary" id="btn-submit-ota">Save Connection</button>
-                </div>
+                <div class="form-group"><label>Channel <span class="required">*</span></label><select name="channel_id" id="ota-channel-select" required></select></div>
+                <div class="form-group"><label>Hotel <span class="required">*</span></label><select name="hotel_id" id="ota-hotel-select" required></select></div>
+                <div class="form-group"><label>Type</label><select name="connection_type">
+                    <option value="channel_manager">Channel Manager</option><option value="native">Native</option><option value="webhook">Webhook</option>
+                </select></div>
+                <div class="form-group"><label>API Endpoint</label><input type="url" name="api_endpoint" maxlength="500" placeholder="https://api.example.com/v1"></div>
+                <div class="form-group"><label>API Key <small style="color:#6b7280;">(disimpan di Vault)</small></label><input type="text" name="api_key" minlength="8" maxlength="500"></div>
+                <div class="modal-footer"><button type="button" class="btn-secondary" data-close="modal-add-ota">Cancel</button><button type="submit" class="btn-primary" id="btn-submit-ota">Save</button></div>
             </form>
         </div>
     </div>
 
-    <!-- TOAST CONTAINER -->
     <div id="toast-container"></div>
-
-    <!-- SCRIPT -->
-    <script type="module" src="js/app.js?v=secure-1"></script>
+    <script type="module" src="js/app.js?v=final-v2"></script>
 </body>
 </html>
