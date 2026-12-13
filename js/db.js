@@ -2,7 +2,15 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 export { SUPABASE_URL, SUPABASE_ANON_KEY };
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storage: window.localStorage
+    }
+});
 
 // ============ AUTH ============
 export async function signIn(email, password) {
@@ -38,7 +46,7 @@ export async function fetchDashboardData() {
             totalBookings: res?.length || 0,
             totalRevenue: (res || []).reduce((s, r) => s + Number(r.total_price || 0), 0)
         };
-    } catch (e) { console.error(e); return { hotelCount: 0, totalBookings: 0, totalRevenue: 0 }; }
+    } catch (e) { return { hotelCount: 0, totalBookings: 0, totalRevenue: 0 }; }
 }
 
 export async function fetchMonthlyRevenue() {
@@ -56,7 +64,7 @@ export async function fetchMonthlyRevenue() {
             }).reduce((s, r) => s + Number(r.total_price || 0), 0);
             result.push({ label: months[d.getMonth()], value: Number((total / 1000000).toFixed(1)) });
         }
-    } catch (e) { console.error(e); }
+    } catch (e) {}
     return result;
 }
 
@@ -110,6 +118,43 @@ export async function createHotel({ name, owner_phone, address }) {
         .select().single();
     if (error) throw error;
     return data;
+}
+
+// ============ ROOM TYPES ============
+export async function fetchRoomTypes() {
+    try {
+        const { data } = await supabase.from('room_types')
+            .select('*, hotels(name)').order('created_at', { ascending: false });
+        return data || [];
+    } catch (e) { return []; }
+}
+export async function fetchRoomTypesByHotel(hotelId) {
+    try {
+        const { data } = await supabase.from('room_types')
+            .select('id, name, total_rooms, base_price').eq('hotel_id', hotelId);
+        return data || [];
+    } catch (e) { return []; }
+}
+export async function createRoomType({ hotel_id, name, total_rooms, base_price }) {
+    if (!hotel_id) throw new Error('Pilih hotel terlebih dahulu');
+    if (!name || !name.trim()) throw new Error('Nama room type wajib diisi');
+    if (!total_rooms || total_rooms < 1) throw new Error('Total rooms minimal 1');
+    const { data, error } = await supabase.from('room_types').insert({
+        hotel_id, name: name.trim(),
+        total_rooms: parseInt(total_rooms),
+        base_price: parseFloat(base_price) || 0
+    }).select().single();
+    if (error) {
+        const enriched = new Error(error.message);
+        enriched.code = error.code;
+        throw enriched;
+    }
+    return data;
+}
+export async function deleteRoomType(id) {
+    const { error } = await supabase.from('room_types').delete().eq('id', id);
+    if (error) throw error;
+    return true;
 }
 
 // ============ ANALYTICS ============
@@ -259,10 +304,25 @@ export async function fetchMaintenanceLogs() {
     return data || [];
 }
 export async function createRoom({ hotel_id, room_type_id, room_number, floor }) {
+    if (!hotel_id) throw new Error('Pilih hotel');
+    if (!room_number || !room_number.trim()) throw new Error('Room number wajib');
+    
+    // Auto-assign default room type jika tidak ada
+    let finalRoomType = room_type_id;
+    if (!finalRoomType) {
+        const { data: defRt } = await supabase.rpc('ensure_default_room_type', { p_hotel_id: hotel_id });
+        finalRoomType = defRt;
+    }
+    
     const { data, error } = await supabase.from('rooms').insert({
-        hotel_id, room_type_id: room_type_id || null, room_number, floor: floor || 1, status: 'clean'
+        hotel_id, room_type_id: finalRoomType,
+        room_number: room_number.trim(), floor: parseInt(floor) || 1, status: 'clean'
     }).select().single();
-    if (error) throw error;
+    if (error) {
+        const enriched = new Error(error.message);
+        enriched.code = error.code;
+        throw enriched;
+    }
     return data;
 }
 
@@ -301,9 +361,7 @@ export async function upsertOtaConnection({ channel_id, hotel_id, connection_typ
     }, { onConflict: 'channel_id,hotel_id' }).select('id').single();
     if (error) throw error;
     if (api_key && api_key.length >= 8 && data) {
-        const { error: sErr } = await supabase.rpc('store_ota_secret', {
-            p_connection_id: data.id, p_api_key: api_key
-        });
+        const { error: sErr } = await supabase.rpc('store_ota_secret', { p_connection_id: data.id, p_api_key: api_key });
         if (sErr) throw new Error('Gagal simpan API key: ' + sErr.message);
     }
     return data;
